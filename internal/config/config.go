@@ -5,7 +5,7 @@ import (
 )
 
 type Config struct {
-		TVHURL string
+	TVHURL string
 	// Listen is the address this app binds to.
 	Listen string
 	// DVRConfig is an optional recording profile name; empty = first profile.
@@ -15,7 +15,7 @@ type Config struct {
 func Load() (*Config, error) {
 	return &Config{
 		TVHURL:    env("TVH_URL", "http://192.168.0.233:9981"),
-		Listen:    env("LISTEN", ":8080"),
+		Listen:    env("LISTEN", ":4000"),
 		DVRConfig: env("TVH_DVR_CONFIG", ""),
 	}, nil
 }

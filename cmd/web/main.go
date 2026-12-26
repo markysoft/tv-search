@@ -51,7 +51,7 @@ func newMux(h *web.Handlers) *http.ServeMux {
 }
 
 func registerServer(lc fx.Lifecycle, cfg *config.Config, mux *http.ServeMux, log *zap.Logger) {
-		srv := &http.Server{
+	srv := &http.Server{
 		Addr:              cfg.Listen,
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
@@ -63,7 +63,7 @@ func registerServer(lc fx.Lifecycle, cfg *config.Config, mux *http.ServeMux, log
 			if err != nil {
 				return err
 			}
-			log.Info("listening", zap.String("addr", ln.Addr().String()), zap.String("tvh", cfg.TVHURL))
+			log.Info("Starting HTTP server", zap.String("addr", ln.Addr().String()), zap.String("tvh", cfg.TVHURL))
 			go func() {
 				if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 					log.Error("http serve", zap.Error(err))
