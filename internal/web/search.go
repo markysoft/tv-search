@@ -6,7 +6,6 @@ import (
 	"github.com/starfederation/datastar-go/datastar"
 	"go.uber.org/zap"
 
-	"tv-search/internal/tvh"
 	"tv-search/internal/web/components"
 )
 
@@ -21,15 +20,11 @@ func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	events, err := h.svc.Search(r.Context(), sig.Q, 100)
-	allEvents := events
+	allEvents, err := h.svc.Search(r.Context(), sig.Q, "", 100)
+	events := allEvents
 	if err == nil && sig.Channel != "" {
-		events = make([]tvh.Event, 0, len(allEvents))
-		for _, event := range allEvents {
-			if event.ChannelUUID == sig.Channel {
-				events = append(events, event)
-			}
-		}
+		// Keep the unfiltered results for channel tags while Tvheadend filters events.
+		events, err = h.svc.Search(r.Context(), sig.Q, sig.Channel, 100)
 	}
 
 	var component datastar.TemplComponent

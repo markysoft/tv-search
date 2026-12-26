@@ -46,13 +46,16 @@ func (c *Client) get(ctx context.Context, path string, q url.Values, out any) er
 }
 
 // SearchEPG queries /api/epg/events/grid. filterJSON is the raw value for the
-// `filter` parameter, e.g. [{"field":"title","type":"string","value":"news"}];
-// an empty string means no filter (every event).
-func (c *Client) SearchEPG(ctx context.Context, filterJSON string, limit int) ([]Event, error) {
+// `filter` parameter; channel optionally restricts results by exact channel
+// name or UUID.
+func (c *Client) SearchEPG(ctx context.Context, filterJSON, channel string, limit int) ([]Event, error) {
 	q := url.Values{}
 	q.Set("limit", strconv.Itoa(limit))
 	if filterJSON != "" {
 		q.Set("filter", filterJSON)
+	}
+	if channel != "" {
+		q.Set("channel", channel)
 	}
 
 	var g grid[Event]

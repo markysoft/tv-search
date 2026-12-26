@@ -26,10 +26,11 @@ func New(c *tvh.Client, cfg *config.Config) *Service {
 	return &Service{tvh: c, preferred: cfg.DVRConfig}
 }
 
-// Search finds upcoming events whose title matches query.
+// Search finds upcoming events whose title matches query and optionally belong
+// to the channel identified by channel.
 // Tvheadend's string filters are case-insensitive regexes, so user input is
 // quoted before it goes into the filter.
-func (s *Service) Search(ctx context.Context, query string, limit int) ([]tvh.Event, error) {
+func (s *Service) Search(ctx context.Context, query, channel string, limit int) ([]tvh.Event, error) {
 	query = strings.TrimSpace(query)
 	if query == "" {
 		return nil, nil
@@ -44,7 +45,7 @@ func (s *Service) Search(ctx context.Context, query string, limit int) ([]tvh.Ev
 		return nil, err
 	}
 
-	events, err := s.tvh.SearchEPG(ctx, string(filters), limit)
+	events, err := s.tvh.SearchEPG(ctx, string(filters), channel, limit)
 	if err != nil {
 		return nil, err
 	}
