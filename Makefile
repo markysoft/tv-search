@@ -7,11 +7,11 @@ vet: fmt
 	go vet ./...
 build: fmt
 	templ generate
-	go build .
+	go build ./cmd/web
 run: build
-	go run ./
+	go run ./cmd/web
 watch: build
-	templ generate --watch --proxy="http://localhost:4000" --cmd="go run ./" --open-browser=false
+	templ generate --watch --proxy="http://localhost:4000" --cmd="go run ./cmd/web" --open-browser=false
 clean_test:
 	go clean -testcache
 test: clean_test

@@ -5,7 +5,7 @@ templ + uber fx + Datastar v1 + Bulma.
 
 ## Layout
 
-    cmd/tv-search/main.go            fx wiring, mux, lifecycle
+    cmd/web/main.go                  fx wiring, mux, lifecycle
     internal/config/config.go        env: TVH_URL, LISTEN, TVH_DVR_CONFIG
     internal/tvh/client.go           Tvheadend JSON API client
     internal/search/service.go       query building, caching, scheduling
@@ -18,7 +18,7 @@ templ + uber fx + Datastar v1 + Bulma.
    github.com/starfederation/datastar-go go.uber.org/fx
 2. go install github.com/a-h/templ/cmd/templ@latest
 3. templ generate # writes *_templ.go next to the .templ files
-4. TVH_URL=http://tvh-host:9981 go run ./cmd/tv-search
+4. TVH_URL=http://tvh-host:9981 go run ./cmd/web
 5. open http://localhost:8080
 
 ## Styling
