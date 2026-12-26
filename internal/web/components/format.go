@@ -1,6 +1,47 @@
 package components
 
-import "time"
+import (
+	"fmt"
+	"time"
+
+	"tv-search/internal/tvh"
+)
+
+func uniqueChannels(events []tvh.Event) []tvh.Event {
+	seen := make(map[string]struct{}, len(events))
+	channels := make([]tvh.Event, 0, len(events))
+	for _, event := range events {
+		if _, ok := seen[event.ChannelUUID]; ok {
+			continue
+		}
+		seen[event.ChannelUUID] = struct{}{}
+		channels = append(channels, event)
+	}
+	return channels
+}
+
+func hasChannel(events []tvh.Event, channelUUID string) bool {
+	for _, event := range events {
+		if event.ChannelUUID == channelUUID {
+			return true
+		}
+	}
+	return false
+}
+
+func channelTagClass(selectedChannel, channelUUID string) string {
+	if selectedChannel == channelUUID {
+		return "is-primary"
+	}
+	return "is-secondary"
+}
+
+func channelTagAction(channelUUID, selectedChannel string) string {
+	if channelUUID == selectedChannel {
+		return "$channel = ''; @get('/search')"
+	}
+	return fmt.Sprintf("$channel = %q; @get('/search')", channelUUID)
+}
 
 func fmtTime(ts int64) string {
 	return time.Unix(ts, 0).Format("15:04")

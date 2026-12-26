@@ -5,21 +5,56 @@ import (
 	"tv-search/internal/tvh"
 )
 
-templ Results(events []tvh.Event, query string) {
+templ Results(events []tvh.Event, allEvents []tvh.Event, query, selectedChannel string) {
 	<div id="results">
+			if (query != "" && len(allEvents) > 0) || selectedChannel != "" {
+				<div class="mb-4">
+					<p class="heading mb-2">Filter by channel</p>
+					<div class="tags">
+						<button
+							type="button"
+							class={ "tag is-clickable " + channelTagClass(selectedChannel, "") }
+							aria-pressed={ selectedChannel == "" }
+							data-on:click={ channelTagAction("", selectedChannel) }
+						>All channels</button>
+						for _, channel := range uniqueChannels(allEvents) {
+							<button
+								type="button"
+								class={ "tag is-clickable " + channelTagClass(selectedChannel, channel.ChannelUUID) }
+								aria-pressed={ selectedChannel == channel.ChannelUUID }
+								data-on:click={ channelTagAction(channel.ChannelUUID, selectedChannel) }
+							>{ channel.ChannelName }</button>
+						}
+						if selectedChannel != "" && !hasChannel(allEvents, selectedChannel) {
+							<button
+								type="button"
+								class="tag is-clickable is-link"
+								aria-pressed="true"
+								data-on:click={ channelTagAction(selectedChannel, selectedChannel) }
+							>Selected channel</button>
+						}
+					</div>
+				</div>
+			}
 		if query == "" {
 			<article class="message is-info is-light">
 				<div class="message-body">Type to search programme titles in the guide.</div>
 			</article>
-		} else if len(events) == 0 {
-			<article class="message is-warning is-light">
-				<div class="message-body">No upcoming programmes match “{ query }”.</div>
-			</article>
-		} else {
-			for _, e := range events {
-				@EventRow(e)
+			} else if len(events) == 0 {
+				<article class="message is-warning is-light">
+					<div class="message-body">
+						if selectedChannel != "" {
+							No upcoming programmes on this channel match “{ query }”.
+						} else {
+							No upcoming programmes match “{ query }”.
+						}
+					</div>
+				</article>
+			} else {
+				for _, e := range events {
+					@EventRow(e)
+				}
 			}
-		}
 	</div>
 }
 
