@@ -12,19 +12,20 @@ import (
 // Search is called by Datastar on every (debounced) keystroke.
 func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
 	var sig struct {
-		Q       string `json:"q"`
-		Channel string `json:"channel"`
+		Q             string `json:"q"`
+		Channel       string `json:"channel"`
+		SearchSummary bool   `json:"searchSummary"`
 	}
 	if err := datastar.ReadSignals(r, &sig); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	allEvents, err := h.svc.Search(r.Context(), sig.Q, "", 100)
+	allEvents, err := h.svc.Search(r.Context(), sig.Q, "", sig.SearchSummary, 100)
 	events := allEvents
 	if err == nil && sig.Channel != "" {
 		// Keep the unfiltered results for channel tags while Tvheadend filters events.
-		events, err = h.svc.Search(r.Context(), sig.Q, sig.Channel, 100)
+		events, err = h.svc.Search(r.Context(), sig.Q, sig.Channel, sig.SearchSummary, 100)
 	}
 
 	var component datastar.TemplComponent

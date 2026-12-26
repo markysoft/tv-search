@@ -18,7 +18,7 @@ templ Page() {
 			<script src="https://kit.fontawesome.com/c2b6fd3803.js" crossorigin="anonymous"></script>
 			<script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.4/bundles/datastar.js"></script>
 		</head>
-		<body data-signals:q="''" data-signals:channel="''">
+		<body data-signals:q="''" data-signals:channel="''" data-signals:searchSummary="false">
 			<section class="section pt-5 pb-3">
 				<div class="container is-max-desktop">
 					<h1 class="title is-4 mb-1">Programme search</h1>
@@ -38,6 +38,14 @@ templ Page() {
 							</span>
 						</div>
 					</div>
+					<label class="checkbox mt-2">
+						<input
+							type="checkbox"
+							data-bind:searchSummary
+							data-on:change="@get('/search')"
+						/>
+						Also search programme summaries
+					</label>
 				</div>
 			</section>
 			<section class="section pt-0">

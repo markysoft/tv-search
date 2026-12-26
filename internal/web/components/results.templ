@@ -1,7 +1,7 @@
 package components
 
 import (
-  "fmt"
+	"fmt"
 	"tv-search/internal/tvh"
 )
 
@@ -60,26 +60,20 @@ templ Results(events []tvh.Event, allEvents []tvh.Event, query, selectedChannel 
 
 templ EventRow(e tvh.Event) {
 	<article class="box py-3 px-4 mb-3">
-		<div class="level is-mobile mb-0">
-			<div class="level-left">
-				<div class="level-item">
-					<div>
-						<p class="heading mb-1 is-size-7">
-							<span class="has-text-weight-semibold">{ fmtDay(e.Start) }</span>
-							<span>{ fmtTime(e.Start) }–{ fmtTime(e.Stop) }</span>
-							<span class="tag is-light ml-1">{ e.ChannelName }</span>
-						</p>
-						<p class="title is-6 mb-0">{ e.Title }</p>
-						if e.Subtitle != "" {
-							<p class="subtitle is-7 has-text-grey mt-1 mb-0">{ e.Subtitle }</p>
-						}
-					</div>
-				</div>
+		<div class="is-flex is-align-items-flex-start" style="gap: 1rem;">
+			<div style="flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere;">
+				<p class="heading mb-1 is-size-7">
+					<span class="has-text-weight-semibold">{ fmtDay(e.Start) }</span>
+					<span>{ fmtTime(e.Start) }–{ fmtTime(e.Stop) }</span>
+					<span class="tag is-light ml-1">{ e.ChannelName }</span>
+				</p>
+				<p class="title is-6 mb-0">{ e.Title }</p>
+				if e.Summary != "" {
+					<p class="mt-1 mb-0">{ e.Summary }</p>
+				}
 			</div>
-			<div class="level-right">
-				<div class="level-item">
-					@RecordButton(e.EventID, "", "")
-				</div>
+			<div style="flex-shrink: 0;">
+				@RecordButton(e.EventID, "", "")
 			</div>
 		</div>
 	</article>
