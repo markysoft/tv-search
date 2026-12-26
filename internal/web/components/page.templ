@@ -1,0 +1,120 @@
+package components
+
+import (
+	"fmt"
+
+	"tv-search/internal/tvh"
+)
+
+templ Page() {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>TVH Search</title>
+			<link
+				rel="stylesheet"
+				href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css"
+			/>
+			<script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.4/bundles/datastar.js"></script>
+		</head>
+		<body data-signals:q="''">
+			<section class="section pt-5 pb-3">
+				<div class="container is-max-desktop">
+					<h1 class="title is-4 mb-1">Programme search</h1>
+					<p class="subtitle is-7 has-text-grey">Tvheadend EPG · one-off recordings</p>
+					<div class="field mt-4">
+						<div class="control has-icons-left">
+							<input
+								class="input is-medium"
+								type="search"
+								placeholder="Search programme titles…"
+								autofocus
+								data-bind:q
+								data-on:input__debounce.300ms="@get('/search')"
+							/>
+							<span class="icon is-left">
+								<i class="fas fa-search"></i>
+							</span>
+						</div>
+					</div>
+				</div>
+			</section>
+			<section class="section pt-0">
+				<div class="container is-max-desktop">
+					@Results(nil, "")
+				</div>
+			</section>
+		</body>
+	</html>
+}
+
+templ Results(events []tvh.Event, query string) {
+	<div id="results">
+		if query == "" {
+			<article class="message is-info is-light">
+				<div class="message-body">Type to search programme titles in the guide.</div>
+			</article>
+		} else if len(events) == 0 {
+			<article class="message is-warning is-light">
+				<div class="message-body">No upcoming programmes match “{ query }”.</div>
+			</article>
+		} else {
+			for _, e := range events {
+				@EventRow(e)
+			}
+		}
+	</div>
+}
+
+templ EventRow(e tvh.Event) {
+	<article class="box py-3 px-4 mb-3">
+		<div class="level is-mobile mb-0">
+			<div class="level-left">
+				<div class="level-item">
+					<div>
+						<p class="heading mb-1 is-size-7">
+							<span class="has-text-weight-semibold">{ fmtDay(e.Start) }</span>
+							<span>{ fmtTime(e.Start) }–{ fmtTime(e.Stop) }</span>
+							<span class="tag is-light ml-1">{ e.ChannelName }</span>
+						</p>
+						<p class="title is-6 mb-0">{ e.Title }</p>
+						if e.Subtitle != "" {
+							<p class="subtitle is-7 has-text-grey mt-1 mb-0">{ e.Subtitle }</p>
+						}
+					</div>
+				</div>
+			</div>
+			<div class="level-right">
+				<div class="level-item">
+					@RecordButton(e.EventID, "", "")
+				</div>
+			</div>
+		</div>
+	</article>
+}
+
+templ RecordButton(eventID int64, state string, msg string) {
+	<button
+		type="button"
+		id={ fmt.Sprintf("rec-%d", eventID) }
+		class={ "button is-small " + buttonClass(state) }
+		title={ msg }
+		disabled?={ state != "" }
+		data-on:click={ fmt.Sprintf("@post('/record/%d')", eventID) }
+	>
+		{ buttonLabel(state) }
+	</button>
+}
+
+templ Error(msg string) {
+	<div id="results">
+		<article class="message is-danger">
+			<div class="message-header">
+				<p>Tvheadend error</p>
+			</div>
+			<div class="message-body">{ msg }</div>
+		</article>
+	</div>
+}
