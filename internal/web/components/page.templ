@@ -1,9 +1,6 @@
 package components
 
 import (
-	"fmt"
-
-	"tv-search/internal/tvh"
 )
 
 templ Page() {
@@ -50,73 +47,4 @@ templ Page() {
 			</section>
 		</body>
 	</html>
-}
-
-templ Results(events []tvh.Event, query string) {
-	<div id="results">
-		if query == "" {
-			<article class="message is-info is-light">
-				<div class="message-body">Type to search programme titles in the guide.</div>
-			</article>
-		} else if len(events) == 0 {
-			<article class="message is-warning is-light">
-				<div class="message-body">No upcoming programmes match “{ query }”.</div>
-			</article>
-		} else {
-			for _, e := range events {
-				@EventRow(e)
-			}
-		}
-	</div>
-}
-
-templ EventRow(e tvh.Event) {
-	<article class="box py-3 px-4 mb-3">
-		<div class="level is-mobile mb-0">
-			<div class="level-left">
-				<div class="level-item">
-					<div>
-						<p class="heading mb-1 is-size-7">
-							<span class="has-text-weight-semibold">{ fmtDay(e.Start) }</span>
-							<span>{ fmtTime(e.Start) }–{ fmtTime(e.Stop) }</span>
-							<span class="tag is-light ml-1">{ e.ChannelName }</span>
-						</p>
-						<p class="title is-6 mb-0">{ e.Title }</p>
-						if e.Subtitle != "" {
-							<p class="subtitle is-7 has-text-grey mt-1 mb-0">{ e.Subtitle }</p>
-						}
-					</div>
-				</div>
-			</div>
-			<div class="level-right">
-				<div class="level-item">
-					@RecordButton(e.EventID, "", "")
-				</div>
-			</div>
-		</div>
-	</article>
-}
-
-templ RecordButton(eventID int64, state string, msg string) {
-	<button
-		type="button"
-		id={ fmt.Sprintf("rec-%d", eventID) }
-		class={ "button is-small " + buttonClass(state) }
-		title={ msg }
-		disabled?={ state != "" }
-		data-on:click={ fmt.Sprintf("@post('/record/%d')", eventID) }
-	>
-		{ buttonLabel(state) }
-	</button>
-}
-
-templ Error(msg string) {
-	<div id="results">
-		<article class="message is-danger">
-			<div class="message-header">
-				<p>Tvheadend error</p>
-			</div>
-			<div class="message-body">{ msg }</div>
-		</article>
-	</div>
 }
