@@ -2,11 +2,11 @@ package web
 
 import (
 	"bytes"
-	"log/slog"
 	"net/http"
 	"strconv"
 
 	"github.com/starfederation/datastar-go/datastar"
+	"go.uber.org/zap"
 
 	"tv-search/internal/search"
 	"tv-search/internal/web/components"
@@ -14,10 +14,10 @@ import (
 
 type Handlers struct {
 	svc *search.Service
-	log *slog.Logger
+	log *zap.Logger
 }
 
-func NewHandlers(svc *search.Service, log *slog.Logger) *Handlers {
+func NewHandlers(svc *search.Service, log *zap.Logger) *Handlers {
 	return &Handlers{svc: svc, log: log}
 }
 
@@ -35,7 +35,7 @@ func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
 
 	var buf bytes.Buffer
 	if err != nil {
-		h.log.Error("search", "q", sig.Q, "err", err)
+		h.log.Error("search", zap.String("q", sig.Q), zap.Error(err))
 		_ = components.Error(err.Error()).Render(r.Context(), &buf)
 	} else {
 		_ = components.Results(events, sig.Q).Render(r.Context(), &buf)
@@ -43,7 +43,7 @@ func (h *Handlers) Search(w http.ResponseWriter, r *http.Request) {
 
 	sse := datastar.NewSSE(w, r)
 	if err := sse.PatchElements(buf.String()); err != nil {
-		h.log.Error("patch", "err", err)
+		h.log.Error("patch", zap.Error(err))
 	}
 }
 
@@ -57,7 +57,7 @@ func (h *Handlers) Record(w http.ResponseWriter, r *http.Request) {
 
 	state, msg := "scheduled", ""
 	if err := h.svc.Record(r.Context(), id); err != nil {
-		h.log.Error("record", "event", id, "err", err)
+		h.log.Error("record", zap.Int64("event", id), zap.Error(err))
 		state, msg = "failed", err.Error()
 	}
 
@@ -66,6 +66,6 @@ func (h *Handlers) Record(w http.ResponseWriter, r *http.Request) {
 
 	sse := datastar.NewSSE(w, r)
 	if err := sse.PatchElements(buf.String()); err != nil {
-		h.log.Error("patch", "err", err)
+		h.log.Error("patch", zap.Error(err))
 	}
 }

@@ -5,8 +5,7 @@ import (
 )
 
 type Config struct {
-	// TVHURL is the Tvheadend base URL, e.g. http://localhost:9981
-	TVHURL string
+		TVHURL string
 	// Listen is the address this app binds to.
 	Listen string
 	// DVRConfig is an optional recording profile name; empty = first profile.

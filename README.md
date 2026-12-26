@@ -18,7 +18,7 @@ templ + uber fx + Datastar v1 + Bulma.
    github.com/starfederation/datastar-go go.uber.org/fx
 2. go install github.com/a-h/templ/cmd/templ@latest
 3. templ generate # writes *_templ.go next to the .templ files
-4. TVH_URL=http://tvh-host:9981 go run ./cmd/web
+4. Run `go run ./cmd/web`; set `TVH_URL=http://tvh-host:9981` to override the default `http://192.168.0.233:9981`.
 5. open http://localhost:8080
 
 ## Styling

@@ -3,14 +3,13 @@ package main
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net"
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/a-h/templ"
 	"go.uber.org/fx"
+	"go.uber.org/zap"
 
 	"tv-search/internal/config"
 	"tv-search/internal/search"
@@ -33,8 +32,10 @@ func main() {
 	).Run()
 }
 
-func newLogger() *slog.Logger {
-	return slog.New(slog.NewTextHandler(os.Stdout, nil))
+func newLogger() (*zap.Logger, error) {
+	cfg := zap.NewDevelopmentConfig()
+	cfg.OutputPaths = []string{"stdout"}
+	return cfg.Build()
 }
 
 func newTVHClient(cfg *config.Config) *tvh.Client {
@@ -49,9 +50,8 @@ func newMux(h *web.Handlers) *http.ServeMux {
 	return mux
 }
 
-func registerServer(lc fx.Lifecycle, cfg *config.Config, mux *http.ServeMux, log *slog.Logger) {
-	// WriteTimeout is deliberately left at 0: SSE streams must not be cut off.
-	srv := &http.Server{
+func registerServer(lc fx.Lifecycle, cfg *config.Config, mux *http.ServeMux, log *zap.Logger) {
+		srv := &http.Server{
 		Addr:              cfg.Listen,
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
@@ -63,10 +63,10 @@ func registerServer(lc fx.Lifecycle, cfg *config.Config, mux *http.ServeMux, log
 			if err != nil {
 				return err
 			}
-			log.Info("listening", "addr", ln.Addr().String(), "tvh", cfg.TVHURL)
+			log.Info("listening", zap.String("addr", ln.Addr().String()), zap.String("tvh", cfg.TVHURL))
 			go func() {
 				if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
-					log.Error("http serve", "err", err)
+					log.Error("http serve", zap.Error(err))
 				}
 			}()
 			return nil
