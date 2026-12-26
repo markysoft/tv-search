@@ -26,30 +26,46 @@ func New(c *tvh.Client, cfg *config.Config) *Service {
 	return &Service{tvh: c, preferred: cfg.DVRConfig}
 }
 
-// Search finds upcoming events whose title matches query.
+// Search finds upcoming events matching the query in the title and optionally
+// the summary, limited to the channel identified by channel when provided.
 // Tvheadend's string filters are case-insensitive regexes, so user input is
 // quoted before it goes into the filter.
-func (s *Service) Search(ctx context.Context, query string, limit int) ([]tvh.Event, error) {
+func (s *Service) Search(ctx context.Context, query, channel string, includeSummary bool, limit int) ([]tvh.Event, error) {
 	query = strings.TrimSpace(query)
 	if query == "" {
 		return nil, nil
 	}
 
-	filters, err := json.Marshal([]map[string]string{{
-		"field": "title",
-		"type":  "string",
-		"value": regexp.QuoteMeta(query),
-	}})
-	if err != nil {
-		return nil, err
+	fields := []string{"title"}
+	if includeSummary {
+		fields = append(fields, "summary")
 	}
 
-	events, err := s.tvh.SearchEPG(ctx, string(filters), limit)
-	if err != nil {
-		return nil, err
+	events := make([]tvh.Event, 0)
+	seen := make(map[int64]struct{})
+	for _, field := range fields {
+		filters, err := json.Marshal([]map[string]string{{
+			"field": field,
+			"type":  "string",
+			"value": regexp.QuoteMeta(query),
+		}})
+		if err != nil {
+			return nil, err
+		}
+
+		matches, err := s.tvh.SearchEPG(ctx, string(filters), channel, limit)
+		if err != nil {
+			return nil, err
+		}
+		for _, event := range matches {
+			if _, ok := seen[event.EventID]; ok {
+				continue
+			}
+			seen[event.EventID] = struct{}{}
+			events = append(events, event)
+		}
 	}
 
-	// The grid returns past events too; keep only things still running or ahead.
 	now := time.Now().Unix()
 	upcoming := make([]tvh.Event, 0, len(events))
 	for _, e := range events {
@@ -57,7 +73,10 @@ func (s *Service) Search(ctx context.Context, query string, limit int) ([]tvh.Ev
 			upcoming = append(upcoming, e)
 		}
 	}
-	sort.Slice(upcoming, func(i, j int) bool { return upcoming[i].Start < upcoming[j].Start })
+	sort.SliceStable(upcoming, func(i, j int) bool { return upcoming[i].Start < upcoming[j].Start })
+	if limit >= 0 && len(upcoming) > limit {
+		upcoming = upcoming[:limit]
+	}
 
 	return upcoming, nil
 }
