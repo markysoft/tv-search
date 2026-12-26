@@ -23,6 +23,7 @@ func main() {
 		fx.Provide(
 			config.Load,
 			newLogger,
+			newHTTPClient,
 			newTVHClient,
 			search.New,
 			web.NewHandlers,
@@ -38,8 +39,12 @@ func newLogger() (*zap.Logger, error) {
 	return cfg.Build()
 }
 
-func newTVHClient(cfg *config.Config) *tvh.Client {
-	return tvh.New(cfg.TVHURL)
+func newHTTPClient() *http.Client {
+	return &http.Client{Timeout: 15 * time.Second}
+}
+
+func newTVHClient(cfg *config.Config, client *http.Client) *tvh.Client {
+	return tvh.New(cfg.TVHURL, client)
 }
 
 func newMux(h *web.Handlers) *http.ServeMux {

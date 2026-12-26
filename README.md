@@ -14,29 +14,9 @@ templ + uber fx + Datastar v1 + Bulma.
 
 ## Run
 
-1. go mod init tv-search go get github.com/a-h/templ
-   github.com/starfederation/datastar-go go.uber.org/fx
-2. go install github.com/a-h/templ/cmd/templ@latest
-3. templ generate # writes *_templ.go next to the .templ files
-4. Run `go run ./cmd/web`; set `TVH_URL=http://tvh-host:9981` to override the default `http://192.168.0.233:9981`.
+1. make watch
 5. open http://localhost:8080
 
-## Styling
-
-Bulma 1.x from the jsDelivr CDN (no build step, no local CSS). There is no local
-stylesheet any more; everything is Bulma classes. To self-host, drop the
-downloaded `bulma.min.css` into an embedded `static/` dir and point the `<link>`
-at it.
-
-The search input uses a `fas fa-search` icon, which needs Font Awesome — the CDN
-link for it is not included, so the icon simply won't show. Add
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/css/all.min.css"/>
-
-to `<head>` if you want it, or delete the `<span class="icon is-left">` block.
-
-Bulma is light-only; for dark mode add the `bulma-prefers-dark` stylesheet after
-the main one, or switch to `@media (prefers-color-scheme: dark)` overrides.
 
 ## Endpoints used
 
