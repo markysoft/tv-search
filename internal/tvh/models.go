@@ -13,7 +13,7 @@ type Event struct {
 }
 
 type Entry struct {
-	UUID     string  `json:"uuid"`
+	UUID        string `json:"uuid"`
 	ChannelName string `json:"channelname"`
 	ChannelUUID string `json:"channel"`
 	Start       int64  `json:"start"`
@@ -39,5 +39,5 @@ type Filter struct {
 }
 
 func NewStringFilter(field, value string) Filter {
-    return Filter{Field: field, Type: "string", Value: value}
+	return Filter{Field: field, Type: "string", Value: value}
 }
