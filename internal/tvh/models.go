@@ -9,9 +9,7 @@ type Event struct {
 	Start       int64  `json:"start"`
 	Stop        int64  `json:"stop"`
 	Title       string `json:"title"`
-	Subtitle    string `json:"subtitle"`
 	Summary     string `json:"summary"`
-	Description string `json:"description"`
 }
 
 type DVRConfig struct {

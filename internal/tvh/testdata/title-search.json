@@ -1,0 +1,75 @@
+{
+  "totalCount": 4,
+  "entries": [
+    {
+      "eventId": 24640,
+      "episodeUri": "crid://fp.bbc.co.uk/m/1R22B",
+      "serieslinkUri": "crid://fp.bbc.co.uk/m_1BB6Q",
+      "channelName": "BBC 6 Music",
+      "channelUuid": "c5d6affb0163cf2fbd623c2f8fa476df",
+      "channelNumber": "707",
+      "start": 1798844400,
+      "stop": 1798848000,
+      "title": "The 6 Mix with Mary Anne Hobbs",
+      "summary": "Poet, writer and musician Saul Williams brings an eclectic mix of rhythms to start the New Year. Saul has recently been Grammy nominated for his album Leap Life, out on Big Dada.",
+      "genre": [
+        48
+      ],
+      "nextEventId": 26616
+    },
+    {
+      "eventId": 30230,
+      "episodeUri": "crid://www.channel4.com/23246/001",
+      "channelName": "Film4",
+      "channelUuid": "e61e6d12ad93510d486e3235329c9948",
+      "channelNumber": "14",
+      "start": 1798980000,
+      "stop": 1798988400,
+      "title": "Mr Hobbs Takes a Vacation",
+      "subtitle": "",
+      "summary": "(1962) Comedy. James Stewart's plan for a peaceful vacation with his wife Maureen O'Hara doesn't quite materialise when she hires a crumbling old house and invites the whole family.  [S]",
+      "widescreen": 1,
+      "subtitled": 1,
+      "copyright_year": 1962,
+      "genre": [
+        16
+      ],
+      "nextEventId": 30253
+    },
+    {
+      "eventId": 30200,
+      "episodeUri": "crid://www.channel4.com/23246/001",
+      "channelName": "Film4+1",
+      "channelUuid": "1c04ba29ac9cfb500ec5fbce44e2ae61",
+      "channelNumber": "47",
+      "start": 1798983600,
+      "stop": 1798992000,
+      "title": "Mr Hobbs Takes a Vacation",
+      "subtitle": "",
+      "summary": "(1962) Comedy. James Stewart's plan for a peaceful vacation with his wife Maureen O'Hara doesn't quite materialise when she hires a crumbling old house and invites the whole family.  [S]",
+      "widescreen": 1,
+      "subtitled": 1,
+      "copyright_year": 1962,
+      "genre": [
+        16
+      ],
+      "nextEventId": 30238
+    },
+    {
+      "eventId": 29399,
+      "episodeUri": "crid://fp.bbc.co.uk/m/1RC9D",
+      "serieslinkUri": "crid://fp.bbc.co.uk/L626WU",
+      "channelName": "BBC 6 Music",
+      "channelUuid": "c5d6affb0163cf2fbd623c2f8fa476df",
+      "channelNumber": "707",
+      "start": 1798999200,
+      "stop": 1799006400,
+      "title": "Mary Anne Hobbs",
+      "summary": "With a borderless spectrum of music, new experiments in storytelling and sound.",
+      "genre": [
+        48
+      ],
+      "nextEventId": 29400
+    }
+  ]
+}
