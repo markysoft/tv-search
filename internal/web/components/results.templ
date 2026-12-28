@@ -2,10 +2,10 @@ package components
 
 import (
 	"fmt"
-	"tv-search/internal/tvh"
+	"tv-search/internal/search"
 )
 
-templ Results(events []tvh.Event, allEvents []tvh.Event, query, selectedChannel string) {
+templ Results(events []search.Event, allEvents []search.Event, query, selectedChannel string) {
 	<div id="results">
 			if (query != "" && len(allEvents) > 0) || selectedChannel != "" {
 				<div class="mb-4">
@@ -58,7 +58,7 @@ templ Results(events []tvh.Event, allEvents []tvh.Event, query, selectedChannel 
 	</div>
 }
 
-templ EventRow(e tvh.Event) {
+templ EventRow(e search.Event) {
 	<article class="box py-3 px-4 mb-3">
 		<div class="is-flex is-align-items-flex-start" style="gap: 1rem;">
 			<div style="flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere;">
@@ -73,7 +73,11 @@ templ EventRow(e tvh.Event) {
 				}
 			</div>
 			<div style="flex-shrink: 0;">
-				@RecordButton(e.EventID, "", "")
+				if e.Scheduled {
+					@RecordButton(e.EventID, "scheduled", "")
+				} else {
+					@RecordButton(e.EventID, "", "")
+				}
 			</div>
 		</div>
 	</article>

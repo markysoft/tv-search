@@ -9,9 +9,18 @@ type Event struct {
 	Start       int64  `json:"start"`
 	Stop        int64  `json:"stop"`
 	Title       string `json:"title"`
-	Subtitle    string `json:"subtitle"`
 	Summary     string `json:"summary"`
-	Description string `json:"description"`
+}
+
+type Entry struct {
+	EventID     int64  `json:"broadcast"`
+	UUID        string `json:"uuid"`
+	ChannelName string `json:"channelname"`
+	ChannelUUID string `json:"channel"`
+	Start       int64  `json:"start"`
+	Stop        int64  `json:"stop"`
+	Title       string `json:"disp_title"`
+	Summary     string `json:"disp_description"`
 }
 
 type DVRConfig struct {
@@ -22,4 +31,14 @@ type DVRConfig struct {
 type grid[T any] struct {
 	Entries    []T `json:"entries"`
 	TotalCount int `json:"totalCount"`
+}
+
+type Filter struct {
+	Field string `json:"field"`
+	Type  string `json:"type"`
+	Value string `json:"value"`
+}
+
+func NewStringFilter(field, value string) Filter {
+	return Filter{Field: field, Type: "string", Value: value}
 }

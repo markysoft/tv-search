@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"time"
 
-	"tv-search/internal/tvh"
+	"tv-search/internal/search"
 )
 
-func uniqueChannels(events []tvh.Event) []tvh.Event {
+func uniqueChannels(events []search.Event) []search.Event {
 	seen := make(map[string]struct{}, len(events))
-	channels := make([]tvh.Event, 0, len(events))
+	channels := make([]search.Event, 0, len(events))
 	for _, event := range events {
 		if _, ok := seen[event.ChannelUUID]; ok {
 			continue
@@ -20,7 +20,7 @@ func uniqueChannels(events []tvh.Event) []tvh.Event {
 	return channels
 }
 
-func hasChannel(events []tvh.Event, channelUUID string) bool {
+func hasChannel(events []search.Event, channelUUID string) bool {
 	for _, event := range events {
 		if event.ChannelUUID == channelUUID {
 			return true

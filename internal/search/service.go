@@ -2,9 +2,7 @@ package search
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -22,6 +20,11 @@ type Service struct {
 	uuid string // cached DVR config uuid
 }
 
+type Event struct {
+	tvh.Event
+	Scheduled bool
+}
+
 func New(c *tvh.Client, cfg *config.Config) *Service {
 	return &Service{tvh: c, preferred: cfg.DVRConfig}
 }
@@ -30,7 +33,7 @@ func New(c *tvh.Client, cfg *config.Config) *Service {
 // the summary, limited to the channel identified by channel when provided.
 // Tvheadend's string filters are case-insensitive regexes, so user input is
 // quoted before it goes into the filter.
-func (s *Service) Search(ctx context.Context, query, channel string, includeSummary bool, limit int) ([]tvh.Event, error) {
+func (s *Service) Search(ctx context.Context, query, channel string, includeSummary bool, limit int) ([]Event, error) {
 	query = strings.TrimSpace(query)
 	if query == "" {
 		return nil, nil
@@ -44,16 +47,8 @@ func (s *Service) Search(ctx context.Context, query, channel string, includeSumm
 	events := make([]tvh.Event, 0)
 	seen := make(map[int64]struct{})
 	for _, field := range fields {
-		filters, err := json.Marshal([]map[string]string{{
-			"field": field,
-			"type":  "string",
-			"value": regexp.QuoteMeta(query),
-		}})
-		if err != nil {
-			return nil, err
-		}
 
-		matches, err := s.tvh.SearchEPG(ctx, string(filters), channel, limit)
+		matches, err := s.tvh.SearchEPG(ctx, query, field, channel, limit)
 		if err != nil {
 			return nil, err
 		}
@@ -78,7 +73,25 @@ func (s *Service) Search(ctx context.Context, query, channel string, includeSumm
 		upcoming = upcoming[:limit]
 	}
 
-	return upcoming, nil
+	if len(upcoming) == 0 {
+		return []Event{}, nil
+	}
+	recordings, err := s.tvh.GetScheduledRecordings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	scheduled := make(map[int64]struct{}, len(recordings))
+	for _, recording := range recordings {
+		if recording.EventID != 0 {
+			scheduled[recording.EventID] = struct{}{}
+		}
+	}
+	results := make([]Event, 0, len(upcoming))
+	for _, event := range upcoming {
+		_, isScheduled := scheduled[event.EventID]
+		results = append(results, Event{Event: event, Scheduled: isScheduled})
+	}
+	return results, nil
 }
 
 // Record schedules a one-off recording for an EPG event.

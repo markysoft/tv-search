@@ -45,14 +45,22 @@ func (c *Client) get(ctx context.Context, path string, q url.Values, out any) er
 	return json.NewDecoder(resp.Body).Decode(out)
 }
 
-// SearchEPG queries /api/epg/events/grid. filterJSON is the raw value for the
-// `filter` parameter; channel optionally restricts results by exact channel
-// name or UUID.
-func (c *Client) SearchEPG(ctx context.Context, filterJSON, channel string, limit int) ([]Event, error) {
+func (c *Client) GetScheduledRecordings(ctx context.Context) ([]Entry, error) {
+	var g grid[Entry]
+	if err := c.get(ctx, "/api/dvr/entry/grid_upcoming", nil, &g); err != nil {
+		return nil, err
+	}
+	return g.Entries, nil
+}
+
+func (c *Client) SearchEPG(ctx context.Context, query, field, channel string, limit int) ([]Event, error) {
 	q := url.Values{}
 	q.Set("limit", strconv.Itoa(limit))
-	if filterJSON != "" {
-		q.Set("filter", filterJSON)
+	filters := []Filter{NewStringFilter(field, query)}
+	if filterJSON, err := json.Marshal(filters); err != nil {
+		return nil, err
+	} else {
+		q.Set("filter", string(filterJSON))
 	}
 	if channel != "" {
 		q.Set("channel", channel)

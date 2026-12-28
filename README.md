@@ -13,7 +13,7 @@ templ + uber fx + Datastar v1 + Bulma.
     internal/web/components/         templ UI (Bulma layout)
 
 ## Run
-
+go install github.com/a-h/templ/cmd/templ@latest
 1. make watch
 5. open http://localhost:8080
 
@@ -21,8 +21,12 @@ templ + uber fx + Datastar v1 + Bulma.
 ## Endpoints used
 
     GET  /api/epg/events/grid?limit=100&filter=[{"field":"title","type":"string","value":"…"}]
+    GET  /api/dvr/entry/grid_upcoming
     GET  /api/dvr/config/grid
     POST /api/dvr/entry/create_by_event   (form: config_uuid, event_id)
+
+Scheduled state uses the first 50 upcoming recordings returned by Tvheadend's
+default grid limit.
 
 ## Verify with curl before trusting the code
 
