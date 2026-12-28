@@ -36,6 +36,7 @@ func TestSearchEpgMapsEvents(t *testing.T) {
 	// minimal check that we got all required fields for each match
 	for i, match := range matches {
 		assert.NotEmpty(t, match.EventID, "match %d: EventID", i)
+		assert.NotEmpty(t, match.EventID, "match %d: EventID", i)
 		assert.NotEmpty(t, match.ChannelName, "match %d: ChannelName", i)
 		assert.NotEmpty(t, match.ChannelUUID, "match %d: ChannelUUID", i)
 		assert.NotEmpty(t, match.Start, "match %d: Start", i)

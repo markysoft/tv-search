@@ -40,6 +40,7 @@ func TestGetScheduledRecordings(t *testing.T) {
 
 	// minimal check that we got all required fields for each recording
 	for i, match := range recs {
+		assert.NotEmpty(t, match.EventID, "match %d: UUID", i)
 		assert.NotEmpty(t, match.UUID, "match %d: UUID", i)
 		assert.NotEmpty(t, match.ChannelName, "match %d: ChannelName", i)
 		assert.NotEmpty(t, match.ChannelUUID, "match %d: ChannelUUID", i)

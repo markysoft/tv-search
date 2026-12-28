@@ -13,6 +13,7 @@ type Event struct {
 }
 
 type Entry struct {
+	EventID     int64  `json:"broadcast"`
 	UUID        string `json:"uuid"`
 	ChannelName string `json:"channelname"`
 	ChannelUUID string `json:"channel"`
