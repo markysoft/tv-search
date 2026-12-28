@@ -23,3 +23,13 @@ type grid[T any] struct {
 	Entries    []T `json:"entries"`
 	TotalCount int `json:"totalCount"`
 }
+
+type Filter struct {
+	Field string `json:"field"`
+	Type  string `json:"type"`
+	Value string `json:"value"`
+}
+
+func NewStringFilter(field, value string) Filter {
+    return Filter{Field: field, Type: "string", Value: value}
+}

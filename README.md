@@ -13,7 +13,7 @@ templ + uber fx + Datastar v1 + Bulma.
     internal/web/components/         templ UI (Bulma layout)
 
 ## Run
-
+go install github.com/a-h/templ/cmd/templ@latest
 1. make watch
 5. open http://localhost:8080
 

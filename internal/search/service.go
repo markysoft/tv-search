@@ -2,9 +2,7 @@ package search
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -44,16 +42,8 @@ func (s *Service) Search(ctx context.Context, query, channel string, includeSumm
 	events := make([]tvh.Event, 0)
 	seen := make(map[int64]struct{})
 	for _, field := range fields {
-		filters, err := json.Marshal([]map[string]string{{
-			"field": field,
-			"type":  "string",
-			"value": regexp.QuoteMeta(query),
-		}})
-		if err != nil {
-			return nil, err
-		}
 
-		matches, err := s.tvh.SearchEPG(ctx, string(filters), channel, limit)
+		matches, err := s.tvh.SearchEPG(ctx, query, field, channel, limit)
 		if err != nil {
 			return nil, err
 		}
