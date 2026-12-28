@@ -12,6 +12,16 @@ type Event struct {
 	Summary     string `json:"summary"`
 }
 
+type Entry struct {
+	UUID     string  `json:"uuid"`
+	ChannelName string `json:"channelname"`
+	ChannelUUID string `json:"channel"`
+	Start       int64  `json:"start"`
+	Stop        int64  `json:"stop"`
+	Title       string `json:"disp_title"`
+	Summary     string `json:"disp_description"`
+}
+
 type DVRConfig struct {
 	UUID string `json:"uuid"`
 	Name string `json:"name"`

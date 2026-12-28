@@ -45,6 +45,14 @@ func (c *Client) get(ctx context.Context, path string, q url.Values, out any) er
 	return json.NewDecoder(resp.Body).Decode(out)
 }
 
+func (c *Client) GetScheduledRecordings(ctx context.Context) ([]Entry, error) {
+	var g grid[Entry]
+	if err := c.get(ctx, "/api/dvr/entry/grid_upcoming", nil, &g); err != nil {
+		return nil, err
+	}
+	return g.Entries, nil
+}
+
 func (c *Client) SearchEPG(ctx context.Context, query, field, channel string, limit int) ([]Event, error) {
 	q := url.Values{}
 	q.Set("limit", strconv.Itoa(limit))

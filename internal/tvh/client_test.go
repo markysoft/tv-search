@@ -30,11 +30,10 @@ func TestSearchEpgMapsEvents(t *testing.T) {
 	client := New(server.URL, server.Client())
 	matches, err := client.SearchEPG(context.Background(), "hobbs", "title", "", 5)
 
-	if !assert.NoError(t, err) || !assert.Len(t, matches, 4) {
-		return
-	}
+	assert.NoError(t, err)
+	assert.Len(t, matches, 4)
 
-	// minimal check THAT we got all required fields for each match
+	// minimal check that we got all required fields for each match
 	for i, match := range matches {
 		assert.NotEmpty(t, match.EventID, "match %d: EventID", i)
 		assert.NotEmpty(t, match.ChannelName, "match %d: ChannelName", i)
